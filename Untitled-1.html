@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            margin-bottom: 28px;
+            border: 1px solid #e2e8f0;
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: "";
+            width: 5px;
+            height: 24px;
+            background: #4f46e5;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            color: #0f172a;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        button {
+            padding: 11px 26px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            min-width: 680px;
+        }
+
+        thead {
+            background-color: #4f46e5;
+            color: #ffffff;
+        }
+
+        th {
+            padding: 13px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #334155;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background-color: #eef2ff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 999px;
+        }
+
+        .badge-male {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-female {
+            background-color: #fce7f3;
+            color: #be185d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>Student Registration</h2>
+
+        <form id="studentForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" placeholder="Enter Name">
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" placeholder="Enter Age">
+                </div>
+
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" placeholder="Enter City">
+                </div>
+
+                <div class="form-group">
+                    <label for="nic">NIC</label>
+                    <input type="text" id="nic" placeholder="e.g., 981234567V or 199812304567">
+                </div>
+
+                <div class="form-group">
+                    <label for="birthday">Birthday</label>
+                    <input type="date" id="birthday">
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender">
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">Save Student</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Registered Students</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>City</th>
+                        <th>NIC</th>
+                        <th>Birthday</th>
+                        <th>Gender</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function parseSriLankanNIC(nic) {
+    nic = nic.trim().toUpperCase();
+    let year, dayOfYear;
+
+    if (/^\d{9}[VX]$/.test(nic)) {
+        year = 1900 + parseInt(nic.substring(0, 2), 10);
+        dayOfYear = parseInt(nic.substring(2, 5), 10);
+    } else if (/^\d{12}$/.test(nic)) {
+        year = parseInt(nic.substring(0, 4), 10);
+        dayOfYear = parseInt(nic.substring(4, 7), 10);
+    } else {
+        return null;
+    }
+
+    let gender = "Male";
+    if (dayOfYear > 500) {
+        gender = "Female";
+        dayOfYear -= 500;
+    }
+
+    const maxDays = (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? 366 : 365;
+    if (dayOfYear < 1 || dayOfYear > maxDays) {
+        return null;
+    }
+
+    let date = new Date(Date.UTC(year, 0, dayOfYear));
+    const yyyy = date.getUTCFullYear();
+    const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(date.getUTCDate()).padStart(2, "0");
+
+    return {
+        birthday: `${yyyy}-${mm}-${dd}`,
+        gender: gender
+    };
+}
+
+$(document).ready(function () {
+    $("#nic").on("input", function () {
+        let parsed = parseSriLankanNIC($(this).val());
+        if (parsed) {
+            $("#birthday").val(parsed.birthday);
+            $("#gender").val(parsed.gender);
+        }
+    });
+
+    $("#studentForm").submit(function (event) {
+        event.preventDefault();
+
+        let name = $("#name").val().trim();
+        let age = $("#age").val().trim();
+        let city = $("#city").val().trim();
+        let nic = $("#nic").val().trim();
+        let birthday = $("#birthday").val().trim();
+        let gender = $("#gender").val().trim();
+
+        if (name == "" || age == "" || city == "" || nic == "" || birthday == "" || gender == "") {
+            alert("Please Enter all data ");
+            return;
+        }
+
+        let genderBadge = gender === "Female"
+            ? `<span class="badge badge-female">${gender}</span>`
+            : `<span class="badge badge-male">${gender}</span>`;
+
+        let row = `
+            <tr>
+                <td>${name}</td>
+                <td>${age}</td>
+                <td>${city}</td>
+                <td>${nic}</td>
+                <td>${birthday}</td>
+                <td>${genderBadge}</td>
+            </tr>
+        `;
+
+        $("#studentTable").append(row);
+        this.reset();
+    });
+});
+</script>
+
+</body>
+</html>
