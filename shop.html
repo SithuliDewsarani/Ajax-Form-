@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Billing & Pricing</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+            min-height: 100vh;
+            padding: 36px 20px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+        }
+
+        h2 {
+            font-size: 19px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: "";
+            width: 5px;
+            height: 22px;
+            background: #4f46e5;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .entry-box {
+            max-width: 440px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 18px;
+            background: #f8fafc;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 135px 1fr;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .field-row:last-of-type {
+            margin-bottom: 0;
+        }
+
+        label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 9px 12px;
+            font-size: 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #0f172a;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        input[readonly], input.locked-field {
+            background-color: #eef2ff;
+            color: #3730a3;
+            font-weight: 600;
+            border-color: #c7d2fe;
+            cursor: not-allowed;
+        }
+
+        input.unlocked-field {
+            background-color: #ffffff;
+            color: #0f172a;
+            border-color: #4f46e5;
+            cursor: text;
+        }
+
+        input.input-error {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+
+        .error-banner {
+            display: none;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 11px 15px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+
+        .form-actions {
+            margin-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        button {
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: transform 0.15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            min-width: 780px;
+        }
+
+        thead {
+            background-color: #4f46e5;
+            color: #ffffff;
+        }
+
+        th {
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 10px 12px;
+            font-size: 13.5px;
+            color: #334155;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td input.row-input {
+            width: 85px;
+            padding: 6px 8px;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background-color: #eef2ff;
+        }
+
+        .summary-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .summary-box {
+            width: 310px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 16px;
+            background: #f8fafc;
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: 115px 1fr;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-row input {
+            font-weight: 700;
+            background-color: #ffffff;
+        }
+
+        .final-total-input {
+            background-color: #eef2ff !important;
+            color: #3730a3 !important;
+            border-color: #818cf8 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>Item Details</h2>
+
+        <div id="errorBox" class="error-banner"></div>
+
+        <form id="itemForm" novalidate>
+            <div class="entry-box">
+                <div class="field-row">
+                    <label for="item">Item</label>
+                    <input type="text" id="item" placeholder="Enter Item Name">
+                </div>
+
+                <div class="field-row">
+                    <label for="cost">Cost</label>
+                    <input type="number" id="cost" step="0.01" min="0" placeholder="0.00">
+                </div>
+
+                <div class="field-row">
+                    <label for="listPrice">List Price</label>
+                    <input type="number" id="listPrice" step="0.01" min="0" placeholder="0.00">
+                </div>
+
+                <div class="field-row">
+                    <label for="discount">Discount (%)</label>
+                    <input type="number" id="discount" step="0.01" min="0" max="100" placeholder="0">
+                </div>
+
+                <div class="field-row">
+                    <label for="qty">Quantity</label>
+                    <input type="number" id="qty" min="1" step="1" value="1" placeholder="1">
+                </div>
+
+                <div class="field-row">
+                    <label for="sellingPrice">Selling Price</label>
+                    <input type="number" id="sellingPrice" step="0.01" readonly tabindex="-1" placeholder="Auto">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">Add to Table</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Items List</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Cost</th>
+                        <th>List Price</th>
+                        <th>Discount (%)</th>
+                        <th>Qty</th>
+                        <th>Selling Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="itemTable">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-container">
+            <div class="summary-box">
+                <div class="summary-row">
+                    <label for="finalTotal">Final Total</label>
+                    <input type="text" id="finalTotal" class="final-total-input" readonly placeholder="0.00">
+                </div>
+
+                <div class="summary-row">
+                    <label for="summaryDiscount">Discount</label>
+                    <input type="text" id="summaryDiscount" readonly placeholder="0.00">
+                </div>
+
+                <div class="summary-row">
+                    <label for="subTotal">Sub Total</label>
+                    <input type="text" id="subTotal" readonly placeholder="0.00">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Calculate Unit Selling Price: List Price - (List Price * Discount / 100)
+function getUnitSellingPrice(listPrice, discountPercent) {
+    let lp = parseFloat(listPrice);
+    let disc = parseFloat(discountPercent);
+    if (isNaN(lp) || lp < 0) return null;
+    if (isNaN(disc) || disc < 0) disc = 0;
+    if (disc > 100) disc = 100;
+    return lp - (lp * disc / 100);
+}
+
+// Calculate Form Selling Price multiplied by Quantity
+function calcFormSellingPrice(listPrice, discountPercent, qtyVal) {
+    let unitSp = getUnitSellingPrice(listPrice, discountPercent);
+    if (unitSp === null) return "";
+    let qty = parseFloat(qtyVal);
+    if (isNaN(qty) || qty < 1) qty = 1;
+    return (unitSp * qty).toFixed(2);
+}
+
+// Unlock Selling Price input only when Discount or Quantity changes
+function unlockSellingPrice() {
+    $("#sellingPrice")
+        .prop("readonly", false)
+        .attr("tabindex", "0")
+        .removeClass("locked-field")
+        .addClass("unlocked-field");
+}
+
+// Lock Selling Price input back to auto-calculated mode
+function lockSellingPrice() {
+    $("#sellingPrice")
+        .prop("readonly", true)
+        .attr("tabindex", "-1")
+        .removeClass("unlocked-field")
+        .addClass("locked-field");
+}
+
+function showError(msg) {
+    $("#errorBox").text(msg).fadeIn(150);
+}
+
+function clearError() {
+    $("#errorBox").hide().text("");
+    $("input").removeClass("input-error");
+}
+
+// Recalculate all rows and bottom summary (Final Total, Discount, Sub Total)
+function recalculateSummary() {
+    let subTotal = 0;
+    let totalDiscountAmount = 0;
+
+    $("#itemTable tr").each(function () {
+        let $row = $(this);
+        let listPrice = parseFloat($row.find(".row-list-price").text()) || 0;
+        let discountPct = parseFloat($row.find(".row-discount").val());
+        let qty = parseFloat($row.find(".row-qty").val());
+
+        if (isNaN(discountPct) || discountPct < 0) discountPct = 0;
+        if (discountPct > 100) discountPct = 100;
+        if (isNaN(qty) || qty < 1) qty = 1;
+
+        let unitSellingPrice = listPrice - (listPrice * discountPct / 100);
+        let rowDiscountAmt = (listPrice - unitSellingPrice) * qty;
+        let rowTotal = unitSellingPrice * qty;
+
+        $row.find(".row-selling-price").text(unitSellingPrice.toFixed(2));
+        $row.find(".row-total").html(`<strong>${rowTotal.toFixed(2)}</strong>`);
+
+        subTotal += rowTotal;
+        totalDiscountAmount += rowDiscountAmt;
+    });
+
+    let finalTotal = subTotal + totalDiscountAmount;
+
+    $("#finalTotal").val(finalTotal.toFixed(2));
+    $("#summaryDiscount").val(totalDiscountAmount.toFixed(2));
+    $("#subTotal").val(subTotal.toFixed(2));
+}
+
+$(document).ready(function () {
+    lockSellingPrice();
+
+    // Prevent manual editing directly on Selling Price unless unlocked by Discount/Quantity change
+    $("#sellingPrice").on("keydown", function (e) {
+        if ($(this).prop("readonly")) {
+            e.preventDefault();
+        }
+    });
+
+    // When List Price changes -> auto-calculate Selling Price (multiplied by Qty) & keep it locked
+    $("#listPrice").on("input change keyup", function () {
+        let lp = $("#listPrice").val();
+        let disc = $("#discount").val() || 0;
+        let qty = $("#qty").val() || 1;
+        $("#sellingPrice").val(calcFormSellingPrice(lp, disc, qty));
+        lockSellingPrice();
+    });
+
+    // When Discount or Quantity changes in form -> recalculate (Unit Price * Qty) & unlock Selling Price
+    $("#discount, #qty").on("input change keyup", function () {
+        let lp = $("#listPrice").val();
+        let disc = $("#discount").val() || 0;
+        let qty = $("#qty").val() || 1;
+
+        if (lp !== "") {
+            $("#sellingPrice").val(calcFormSellingPrice(lp, disc, qty));
+        }
+        unlockSellingPrice();
+    });
+
+    // Add item row to table
+    $("#itemForm").submit(function (event) {
+        event.preventDefault();
+        clearError();
+
+        let item = $("#item").val().trim();
+        let costVal = $("#cost").val().trim();
+        let listPriceVal = $("#listPrice").val().trim();
+        let discountVal = $("#discount").val().trim();
+        let qtyVal = $("#qty").val().trim();
+
+        if (!item || costVal === "" || listPriceVal === "" || qtyVal === "") {
+            showError("Please enter Item, Cost, List Price, and Quantity.");
+            if (!item) $("#item").addClass("input-error");
+            if (costVal === "") $("#cost").addClass("input-error");
+            if (listPriceVal === "") $("#listPrice").addClass("input-error");
+            if (qtyVal === "") $("#qty").addClass("input-error");
+            return;
+        }
+
+        let cost = parseFloat(costVal);
+        let listPrice = parseFloat(listPriceVal);
+        let discount = discountVal === "" ? 0 : parseFloat(discountVal);
+        let qty = parseFloat(qtyVal);
+
+        if (isNaN(cost) || cost < 0) {
+            $("#cost").addClass("input-error");
+            showError("Invalid Cost! Enter a valid number (0 or greater).");
+            return;
+        }
+
+        if (isNaN(listPrice) || listPrice < 0) {
+            $("#listPrice").addClass("input-error");
+            showError("Invalid List Price! Enter a valid number (0 or greater).");
+            return;
+        }
+
+        if (isNaN(discount) || discount < 0 || discount > 100) {
+            $("#discount").addClass("input-error");
+            showError("Invalid Discount! Discount must be between 0% and 100%.");
+            return;
+        }
+
+        if (isNaN(qty) || qty < 1 || !Number.isInteger(qty)) {
+            $("#qty").addClass("input-error");
+            showError("Invalid Quantity! Enter a whole number of 1 or greater.");
+            return;
+        }
+
+        let unitSellingPrice = getUnitSellingPrice(listPrice, discount);
+        let rowTotal = unitSellingPrice * qty;
+
+        let newRow = `
+            <tr>
+                <td>${item}</td>
+                <td>${cost.toFixed(2)}</td>
+                <td class="row-list-price">${listPrice.toFixed(2)}</td>
+                <td>
+                    <input type="number" class="row-input row-discount" step="0.01" min="0" max="100" value="${discount}">
+                </td>
+                <td>
+                    <input type="number" class="row-input row-qty" min="1" step="1" value="${qty}">
+                </td>
+                <td class="row-selling-price">${unitSellingPrice.toFixed(2)}</td>
+                <td class="row-total"><strong>${rowTotal.toFixed(2)}</strong></td>
+            </tr>
+        `;
+
+        $("#itemTable").append(newRow);
+        recalculateSummary();
+
+        this.reset();
+        $("#qty").val(1);
+        $("#sellingPrice").val("");
+        lockSellingPrice();
+    });
+
+    // When Qty or Discount changes inside any table row -> unlock Selling Price & update totals
+    $("#itemTable").on("input change keyup", ".row-qty, .row-discount", function () {
+        let $input = $(this);
+        let val = parseFloat($input.val());
+
+        if ($input.hasClass("row-qty") && (isNaN(val) || val < 1)) {
+            $input.addClass("input-error");
+            showError("Quantity must be at least 1.");
+            return;
+        } else if ($input.hasClass("row-discount") && (isNaN(val) || val < 0 || val > 100)) {
+            $input.addClass("input-error");
+            showError("Discount must be between 0% and 100%.");
+            return;
+        } else {
+            $input.removeClass("input-error");
+            $("#errorBox").hide();
+        }
+
+        let currentLp = $("#listPrice").val();
+        let currentDisc = $("#discount").val() || 0;
+        let currentQty = $("#qty").val() || 1;
+        if (currentLp !== "") {
+            $("#sellingPrice").val(calcFormSellingPrice(currentLp, currentDisc, currentQty));
+        }
+        unlockSellingPrice();
+
+        recalculateSummary();
+    });
+});
+</script>
+
+</body>
+</html>
